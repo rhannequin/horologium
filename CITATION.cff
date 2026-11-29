@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: Horologium
+abstract: "Horologium is a Ruby library dedicated to scientific time: the time scales, high-precision instants, Julian Dates, intervals, and rigorous conversions between scales."
+type: software
+authors:
+  - family-names: Hannequin
+    given-names: Rémy
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/rhannequin/horologium"
+url: "https://github.com/rhannequin/horologium"
+keywords:
+  - astronomy
+  - time-scales
+  - julian-date
+  - ruby
