@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.1.1 - 2026-11-30
+
+### Improvements
+
+- Document how far the TDB model is from the time ephemeris of INPOP21a,
+  which gives TT - TDB from a numerical integration of the solar system.
+  Horologium still uses the Fairhead and Bretagnon series, and its values do
+  not change. Between 1900 and 2100 the two differ by at most 66 nanoseconds,
+  mostly a drift of about 50 nanoseconds per century, and there is no constant
+  offset between them. The README gives the figures
+- Add a `CITATION.cff`, so GitHub shows how to cite Horologium
+
+### Notes
+
+- iers 0.4, which Horologium 0.1.0 already accepts, reads Earth orientation
+  values for past dates from the IERS EOP 20 C04 series instead of
+  finals2000A. Once a bundle resolves it, with this release or the previous
+  one, UT1 readings move from 1973, where delta T starts coming from the IERS
+  series: typically by tens of microseconds since 1994, by up to about half
+  a millisecond between 1990 and 1994, and by up to about 5 milliseconds in
+  the 1970s and 1980s. Earlier readings use the delta T estimate and do not
+  move. To keep the previous values, set the iers setting
+  `IERS.configure { |config| config.eop_source = :finals }`. It is not
+  Horologium's own `eop_source`, which takes an object that answers
+  `delta_t_at` and `provenance_at`
+
+**Full Changelog**: https://github.com/rhannequin/horologium/compare/v0.1.0...v0.1.1
+
 ## 0.1.0 - 2026-09-13
 
 ### Breaking changes
