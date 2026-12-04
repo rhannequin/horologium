@@ -6,7 +6,7 @@ type: software
 authors:
   - family-names: Hannequin
     given-names: Rémy
-version: "0.1.1"
+version: "0.2.0"
 license: MIT
 repository-code: "https://github.com/rhannequin/horologium"
 url: "https://github.com/rhannequin/horologium"
