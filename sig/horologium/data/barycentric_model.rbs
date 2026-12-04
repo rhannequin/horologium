@@ -16,33 +16,43 @@ module Horologium
       private def self.mass_adjustment: (Float t) -> Float
 
       module Interpolation
-        NODE_SPACING_IN_DAYS: Float
+        class Grid
+          OFFSETS: Array[Integer]
 
-        NODE_OFFSETS: Array[Integer]
+          DENOMINATORS: Array[Float]
 
-        DENOMINATORS: Array[Float]
+          MAXIMUM_SIZE: Integer
 
-        MAXIMUM_NODES: Integer
+          SPAN_SHIFT: Integer
 
-        SPAN_SHIFT: Integer
+          READS_BEFORE_EVALUATING: Integer
 
-        READS_BEFORE_INTERPOLATING: Integer
+          @spacing: Float
+
+          @evaluate: ^(Float) -> Float
+
+          @nodes: Hash[Integer, Float]
+
+          @reads: Hash[Integer, Integer]
+
+          def initialize: (Float spacing) { (Float julian_date) -> Float } -> void
+
+          def worth_interpolating?: (Float julian_date) -> bool
+
+          def interpolate: (Float julian_date) -> Float
+
+          private def node: (Integer index) -> Float
+        end
 
         SHORT_PERIOD_FREQUENCY: Float
 
         SHORT_PERIOD_TERMS_BY_POWER: Array[Array[[Float, Float, Float]]]
 
-        self.@nodes: Hash[Integer, Float]
+        self.@slow: Grid
 
-        self.@visits: Hash[Integer, Integer]
+        self.@fine: Grid
 
         def self.tdb_minus_tt: (Float tt_julian_date) -> Float
-
-        private def self.worth_interpolating?: (Integer index) -> bool
-
-        private def self.interpolate: (Integer index, Float x) -> Float
-
-        private def self.node: (Integer index) -> Float
 
         private def self.short_period: (Float julian_date) -> Float
 

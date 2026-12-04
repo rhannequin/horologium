@@ -86,20 +86,39 @@ class TestDataBarycentricModel < Minitest::Test
           2_460_000.3,
           interpolated: true
         )
-      assert_empty interpolation.instance_variable_get(:@nodes)
+      assert_empty nodes(:slow)
+      assert_empty nodes(:fine)
     end
   end
 
   def test_interpolated_evaluates_nodes_once_dates_are_read_close_together
     with_empty_cache do
-      8.times do |day|
+      8.times do |hour|
         Horologium::Data::BarycentricModel.tdb_minus_tt(
-          2_460_000.3 + day,
+          2_460_000.3 + hour / 24.0,
           interpolated: true
         )
       end
 
-      assert_equal 8, interpolation.instance_variable_get(:@nodes).size
+      assert_equal 8, nodes(:fine).size
+    end
+  end
+
+  def test_interpolated_reads_dates_days_apart_from_the_slow_nodes
+    with_empty_cache do
+      julian_dates = Array.new(20) { |i| 2_460_000.3 + i * 5 }
+
+      julian_dates.each do |julian_date|
+        assert_in_delta Horologium::Data::BarycentricModel.tdb_minus_tt(julian_date),
+          Horologium::Data::BarycentricModel.tdb_minus_tt(
+            julian_date,
+            interpolated: true
+          ),
+          1e-9
+      end
+
+      refute_empty nodes(:slow)
+      assert_empty nodes(:fine)
     end
   end
 
@@ -112,33 +131,42 @@ class TestDataBarycentricModel < Minitest::Test
 
   def test_interpolated_keeps_a_bounded_number_of_nodes
     with_empty_cache do
-      nodes = interpolation.instance_variable_get(:@nodes)
-      8_192.times { |index| nodes[-index - 1] = 0.0 }
+      8_192.times do |index|
+        nodes(:slow)[-index - 1] = 0.0
+        nodes(:fine)[-index - 1] = 0.0
+      end
 
       interpolated(1_000_000.5)
 
-      assert_operator nodes.size, :<=, 8
+      assert_operator nodes(:slow).size, :<=, 9
+      assert_operator nodes(:fine).size, :<=, 8
     end
   end
 
   def test_interpolated_keeps_a_bounded_number_of_reads
     with_empty_cache do
-      visits = interpolation.instance_variable_get(:@visits)
-      8_192.times { |index| visits[-index - 1] = 1 }
+      reads = grid(:fine).instance_variable_get(:@reads)
+      8_192.times { |index| reads[-index - 1] = 1 }
 
       Horologium::Data::BarycentricModel.tdb_minus_tt(
         1_000_000.5,
         interpolated: true
       )
 
-      assert_equal 1, visits.size
+      assert_equal 1, reads.size
     end
   end
 
   private
 
-  def interpolation
-    Horologium::Data::BarycentricModel.const_get(:Interpolation)
+  def grid(name)
+    Horologium::Data::BarycentricModel
+      .const_get(:Interpolation)
+      .instance_variable_get(:"@#{name}")
+  end
+
+  def nodes(name)
+    grid(name).instance_variable_get(:@nodes)
   end
 
   # Reads a date as often as it takes for its nodes to be evaluated
@@ -152,16 +180,14 @@ class TestDataBarycentricModel < Minitest::Test
   end
 
   def with_empty_cache
-    nodes = interpolation.instance_variable_get(:@nodes)
-    visits = interpolation.instance_variable_get(:@visits)
-    saved_nodes = nodes.dup
-    saved_visits = visits.dup
-    nodes.clear
-    visits.clear
+    hashes = [:slow, :fine].flat_map do |name|
+      [nodes(name), grid(name).instance_variable_get(:@reads)]
+    end
+    saved = hashes.map(&:dup)
+    hashes.each(&:clear)
     yield
   ensure
-    nodes.replace(saved_nodes)
-    visits.replace(saved_visits)
+    hashes.zip(saved).each { |hash, copy| hash.replace(copy) }
   end
 
   def dates

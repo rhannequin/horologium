@@ -157,23 +157,27 @@ Bretagnon series, the same one [ERFA] uses in `dtdb`.
 
 The full series takes about 77 µs. If you need TDB - TT for many dates close to
 each other, such as when you read an ephemeris for every step of a search, you
-can read it interpolated, in about 6 µs:
+can read it interpolated, in about 1.5 µs:
 
 ```rb
 Horologium::Data::BarycentricModel.tdb_minus_tt(2_460_796.5, interpolated: true)
 # => 0.00146509...
 ```
 
-The terms of the series with a period under 60 days, mostly lunar, are
-evaluated for each date. The rest of the series changes slowly, so it is
-evaluated on dates 16 days apart and interpolated between them. These dates are
-kept for the next calls. Evaluating them costs as much as the full series, so
-they are only evaluated once 8 dates have been read within 128 days, and until
-then the full series is returned. A date read alone, or dates read far apart,
-cost about as much as the full series, never much more. The result stays
-within 0.3 nanoseconds of the full series, far below its own distance to INPOP
-(see [Precision](#precision)). The instants of Horologium still use the full
-series.
+The terms of the series with a period under 60 days, mostly lunar, are split
+from the rest, which changes slowly. The slow part is evaluated on dates 16 days
+apart and interpolated between them. The whole difference, that interpolated
+slow part plus the short-period terms, is evaluated on dates 2 days apart and
+interpolated between them too. These dates are kept for the next calls.
+
+A date 16 days apart costs as much as the full series, so the dates around a
+date are only evaluated once 8 dates have been read close to it, and until then
+the full series is returned. A date read alone, or dates read far apart, cost
+about as much as the full series, never much more. Reading dates a few days
+apart costs about 6 µs, and dates read hours apart about 1.5 µs. The result
+stays within 0.3 nanoseconds of the full series, far below its own distance to
+INPOP (see [Precision](#precision)). The instants of Horologium still use the
+full series.
 
 #### TCG, TCB and GPS
 
