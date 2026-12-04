@@ -82,6 +82,15 @@ CASES = {
     exact.to(:utc).provenance
   },
   "read TDB, :exact" => -> { exact.as(:julian_date, scale: :tdb) },
+  "TDB - TT, full series" => -> {
+    Horologium::Data::BarycentricModel.tdb_minus_tt(FLOAT_JULIAN_DATE)
+  },
+  "TDB - TT, interpolated" => -> {
+    Horologium::Data::BarycentricModel.tdb_minus_tt(
+      FLOAT_JULIAN_DATE,
+      interpolated: true
+    )
+  },
   "subtract an epoch, both :exact" => -> {
     exact - Horologium::Epochs::J2000
   },

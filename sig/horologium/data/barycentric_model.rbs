@@ -7,13 +7,47 @@ module Horologium
 
       TERMS_BY_POWER: Array[Array[[Float, Float, Float]]]
 
-      def self.tdb_minus_tt: (Float tt_julian_date) -> Float
+      def self.tdb_minus_tt: (Float tt_julian_date, ?interpolated: bool) -> Float
 
       private def self.periodic: (Float t) -> Float
 
       private def self.wave: (Array[[Float, Float, Float]] terms, Float t) -> Float
 
       private def self.mass_adjustment: (Float t) -> Float
+
+      module Interpolation
+        NODE_SPACING_IN_DAYS: Float
+
+        NODE_OFFSETS: Array[Integer]
+
+        DENOMINATORS: Array[Float]
+
+        MAXIMUM_NODES: Integer
+
+        SPAN_SHIFT: Integer
+
+        READS_BEFORE_INTERPOLATING: Integer
+
+        SHORT_PERIOD_FREQUENCY: Float
+
+        SHORT_PERIOD_TERMS_BY_POWER: Array[Array[[Float, Float, Float]]]
+
+        self.@nodes: Hash[Integer, Float]
+
+        self.@visits: Hash[Integer, Integer]
+
+        def self.tdb_minus_tt: (Float tt_julian_date) -> Float
+
+        private def self.worth_interpolating?: (Integer index) -> bool
+
+        private def self.interpolate: (Integer index, Float x) -> Float
+
+        private def self.node: (Integer index) -> Float
+
+        private def self.short_period: (Float julian_date) -> Float
+
+        private def self.wave: (Array[[Float, Float, Float]] terms, Float t) -> Float
+      end
     end
   end
 end

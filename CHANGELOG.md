@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- `Data::BarycentricModel.tdb_minus_tt` takes `interpolated: true` to read
+  TDB - TT about 13 times faster, in about 6 µs instead of 77 µs. The terms
+  of the Fairhead and Bretagnon series with a period under 60 days are
+  evaluated at each date, and the rest is interpolated between dates 16 days
+  apart, which are evaluated once and kept. Since each of them costs as much
+  as the full series, they are only evaluated once 8 dates were read within
+  128 days, and dates read alone or far apart cost about as much as the full
+  series. It stays within 0.3 nanoseconds of the full series. The full
+  series is still the default, and TDB readings do not change
+
 ## 0.1.1 - 2026-11-30
 
 ### Improvements

@@ -28,9 +28,28 @@ module Horologium
       class << self
         # The difference TDB - TT at a TT Julian Date, in seconds.
         #
+        # The full series costs a few tens of microseconds, as much as many
+        # of the computations that need it. With +interpolated: true+, only
+        # its terms with a period under 60 days are evaluated, and the rest is
+        # interpolated between dates where the full series was evaluated and
+        # kept, 16 days apart. It stays within a nanosecond of the full series
+        # and costs a few microseconds, once the dates around it are kept.
+        # Those dates are only evaluated once 8 dates were read within 128
+        # days; until then, the full series is returned.
+        #
         # @param tt_julian_date [Float] the Julian Date in TT, in days
+        # @param interpolated [Boolean] whether to interpolate the slow part
+        #   of the series instead of evaluating all of it
         # @return [Float] TDB - TT, in seconds
-        def tdb_minus_tt(tt_julian_date)
+        # @example Read the difference for many dates close to each other
+        #   Horologium::Data::BarycentricModel.tdb_minus_tt(
+        #     2_460_796.5,
+        #     interpolated: true
+        #   )
+        #   # => 0.00146509...
+        def tdb_minus_tt(tt_julian_date, interpolated: false)
+          return Interpolation.tdb_minus_tt(tt_julian_date) if interpolated
+
           t = (tt_julian_date - J2000) / DAYS_PER_MILLENNIUM
           (periodic(t) + mass_adjustment(t)) * 1e-6
         end
@@ -885,3 +904,5 @@ module Horologium
     end
   end
 end
+
+require_relative "barycentric_model/interpolation"
