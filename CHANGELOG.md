@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-04
 
 ### Features
 
@@ -13,6 +13,8 @@
   read close to them, so dates read alone or far apart cost about as much as
   the full series. It stays within 0.3 nanoseconds of the full series. The
   full series is still the default, and TDB readings do not change
+
+**Full Changelog**: https://github.com/rhannequin/horologium/compare/v0.1.1...v0.2.0
 
 ## 0.1.1 - 2026-11-30
 
