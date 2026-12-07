@@ -35,7 +35,7 @@ Gem::Specification.new do |spec|
       (f == gemspec) ||
         f.start_with?(
           *%w[
-            bin/ Gemfile Rakefile .gitignore test/ .github/ .rubocop.yml
+            accuracy/ bin/ Gemfile Rakefile .gitignore test/ .github/ .rubocop.yml
             Steepfile sig-vendor/ CITATION.cff
           ]
         )
