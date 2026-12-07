@@ -43,6 +43,13 @@ module Accuracy
       PRECISIONS.map { |precision| check(precision) }
     end
 
+    # @param name [String] a key of {.descriptions}
+    # @return [Check]
+    def check_for(name)
+      check(PRECISIONS.find { |precision| "#{NAME}_#{precision}" == name } ||
+        raise(KeyError, "unknown check: #{name}"))
+    end
+
     # @param precision [Symbol] :standard or :exact
     # @return [Check]
     def check(precision)
