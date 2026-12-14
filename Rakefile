@@ -39,4 +39,13 @@ task :yard_coverage do
   abort "YARD parsed #{lines.length} warning(s)"
 end
 
+namespace :accuracy do
+  desc "Compare with the references and write tmp/accuracy/report.json"
+  task :compare do
+    require_relative "accuracy/all"
+
+    exit 1 unless Accuracy::Run.new.run.passed?
+  end
+end
+
 task default: %i[test rubocop]

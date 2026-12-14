@@ -632,6 +632,15 @@ century. On 1977-01-01, they differ by 3 nanoseconds, so there is no constant
 offset between them, such as the -65.5 µs of TDB_0 in the IAU definition of
 TDB.
 
+These comparisons, and the conversions between scales checked against astropy,
+live in `accuracy/`, and the tests enforce their tolerances.
+`rake accuracy:compare` runs them and writes their statistics to
+`tmp/accuracy/report.json`: for each check, the largest, root mean square and
+99th percentile differences of each quantity, next to its tolerances, and the
+provenance of its reference. The report follows the `schema_version` 1 envelope
+of Astronoby's: `generated_at`, `complete`, `subject` and `checks`. CI attaches
+it to every GitHub release as `accuracy-report.json`.
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run
