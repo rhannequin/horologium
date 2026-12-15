@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1 - 2026-12-15
+
+### Improvements
+
+- `rake accuracy:compare` writes `tmp/accuracy/report.json`, with the
+  count, largest, RMS and 99th percentile differences from astropy for each
+  scale conversion and from INPOP21a for TDB - TT. The Accuracy workflow
+  attaches it to each GitHub release as `accuracy-report.json`, and
+  https://accuracy.siderealcode.net/horologium/ shows it. The comparisons
+  live in `accuracy/`, outside the gem, and readings do not change
+
+**Full Changelog**: https://github.com/rhannequin/horologium/compare/v0.2.0...v0.2.1
+
 ## 0.2.0 - 2026-12-04
 
 ### Features
